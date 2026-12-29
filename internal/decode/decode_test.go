@@ -132,6 +132,7 @@ func TestDecodeBitmapFormats(t *testing.T) {
 		{name: "PNG", data: pngData, mime: "image/png", wantW: 32, wantH: 24},
 		{name: "PNG_NoMime", data: pngData, mime: "", wantW: 32, wantH: 24},
 		{name: "JPEG", data: jpegData, mime: "image/jpeg", wantW: 32, wantH: 24},
+		{name: "JFIF_MIME", data: jpegData, mime: "image/jfif", wantW: 32, wantH: 24},
 		{name: "WebP", data: webpData, mime: "image/webp", wantW: 1, wantH: 1},
 	}
 
@@ -162,6 +163,13 @@ func TestDecodeBitmapFormats(t *testing.T) {
 	}
 	if _, err := DecodeBitmap([]byte("not an image"), ""); err == nil {
 		t.Fatal("expected error for invalid image data")
+	}
+
+	if got := detectFormat([]byte("unknown"), "image/jfif"); got != formatJPEG {
+		t.Fatalf("detectFormat(image/jfif) = %v, want formatJPEG", got)
+	}
+	if got := detectFormat([]byte("unknown"), "image/pjpeg"); got != formatJPEG {
+		t.Fatalf("detectFormat(image/pjpeg) = %v, want formatJPEG", got)
 	}
 }
 

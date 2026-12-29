@@ -982,7 +982,7 @@ func (ws *WindowState) OpenLocalFileDialog() {
 					Name: "漫画与图片",
 					Extensions: []string{
 						"cbz", "zip", "cbr", "rar", "cb7", "7z", "pdf",
-						"jpg", "jpeg", "png", "webp", "gif", "avif", "heic", "heif", "bmp", "tif", "tiff",
+						"jpg", "jpeg", "jfif", "png", "webp", "gif", "avif", "heic", "heif", "bmp", "tif", "tiff",
 					},
 				},
 			},

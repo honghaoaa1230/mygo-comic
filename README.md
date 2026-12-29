@@ -17,7 +17,7 @@
   - **WebDAV 支持**：原生兼容 Alist / OpenList 及标准 WebDAV 服务器（Basic / Digest 认证），支持 HTTP Range 按需分片读取远程 `.zip`/`.cbz`，无需整包下载。
 - **丰富的格式与动图支持**
   - 文件夹图片集、`.zip` / `.cbz`、`.rar` / `.cbr`、`.7z` / `.cb7`、`.pdf`。
-  - 静态图：JPEG、PNG、WebP、AVIF、HEIC、BMP、TIFF 等（macOS ImageIO 硬件加速解码）。
+  - 静态图：JPEG（含 JFIF）、PNG、WebP、AVIF、HEIC、BMP、TIFF 等（macOS ImageIO 硬件加速解码）。
   - **动图播放**：支持多帧 **GIF**（完整 disposal 帧合成）、**动态 WebP**、**APNG** 等按帧延时播放，条漫滚出视口自动休眠零开销。
 - **专注流畅的阅读体验**
   - **三种阅读模式**：单页、双页跨页（自动识别宽跨页居中单显）、条漫竖向连读。

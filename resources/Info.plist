@@ -63,9 +63,36 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.image</string>
+				<string>org.jpeg.jfif</string>
 				<string>org.webmproject.webp</string>
 				<string>com.compuserve.gif</string>
 			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.jpeg</string>
+				<string>public.image</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>JFIF Image</string>
+			<key>UTTypeIdentifier</key>
+			<string>org.jpeg.jfif</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>jfif</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>image/jpeg</string>
+					<string>image/jfif</string>
+				</array>
+			</dict>
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>

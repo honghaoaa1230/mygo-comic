@@ -90,7 +90,7 @@ func detectFormat(data []byte, mime string) imageFormat {
 		mime = base
 	}
 	switch strings.ToLower(strings.TrimSpace(mime)) {
-	case "image/jpeg", "image/jpg":
+	case "image/jpeg", "image/jpg", "image/jfif", "image/pjpeg":
 		return formatJPEG
 	case "image/png":
 		return formatPNG

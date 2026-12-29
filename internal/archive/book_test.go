@@ -354,3 +354,63 @@ func TestPdfBook_NoDownload(t *testing.T) {
 			src.listDirCalls.Load(), src.statCalls.Load(), src.getBytesCalls.Load(), src.readerAtCalls.Load())
 	}
 }
+
+func TestBook_JFIFSupport(t *testing.T) {
+	ctx := context.Background()
+
+	// Directory with .jfif files and direct opening of a .jfif file.
+	src := newMockRemoteSource()
+	dirPath := "/comics/jfif_vol"
+	src.dirs[dirPath] = []model.Entry{
+		{Name: "10.JFIF", Path: "/comics/jfif_vol/10.JFIF", Kind: model.KindImage, Size: 6},
+		{Name: "2.jfif", Path: "/comics/jfif_vol/2.jfif", Kind: model.KindImage, Size: 5},
+	}
+	src.files["/comics/jfif_vol/2.jfif"] = []byte("jfif2")
+	src.files["/comics/jfif_vol/10.JFIF"] = []byte("jfif10")
+
+	dirBook, err := OpenBook(ctx, src, t.TempDir(), "/comics/jfif_vol/2.jfif", 0)
+	if err != nil {
+		t.Fatalf("OpenBook on .jfif file failed: %v", err)
+	}
+	defer func() { _ = dirBook.Close() }()
+
+	if dirBook.Kind() != model.KindDir || dirBook.Path() != dirPath {
+		t.Fatalf("unexpected dirBook: kind=%q path=%q", dirBook.Kind(), dirBook.Path())
+	}
+	pages := dirBook.Pages()
+	if len(pages) != 2 || pages[0].Name != "2.jfif" || pages[1].Name != "10.JFIF" {
+		t.Fatalf("unexpected dirBook pages: %+v", pages)
+	}
+	for i, p := range pages {
+		if p.MIME != "image/jpeg" {
+			t.Errorf("dirBook page[%d].MIME = %q, want image/jpeg", i, p.MIME)
+		}
+	}
+
+	// ZIP/CBZ archive containing .jfif pages.
+	zipBytes := buildTestZip(t, map[string]string{
+		"ch1/2.jfif":  "zip-jfif-2",
+		"ch1/1.JFIF":  "zip-jfif-1",
+		"ch1/note.md": "ignore",
+	}, []string{"ch1/"})
+	zipPath := "/library/jfif_archive.cbz"
+	src.files[zipPath] = zipBytes
+
+	zipBook, err := OpenBook(ctx, src, t.TempDir(), zipPath, 0)
+	if err != nil {
+		t.Fatalf("OpenBook zip with .jfif failed: %v", err)
+	}
+	defer func() { _ = zipBook.Close() }()
+
+	zPages := zipBook.Pages()
+	if len(zPages) != 2 || zPages[0].Name != "ch1/1.JFIF" || zPages[1].Name != "ch1/2.jfif" {
+		t.Fatalf("unexpected zipBook pages: %+v", zPages)
+	}
+	data, mime, err := zipBook.ReadPage(ctx, 0)
+	if err != nil {
+		t.Fatalf("zipBook.ReadPage(0): %v", err)
+	}
+	if mime != "image/jpeg" || string(data) != "zip-jfif-1" {
+		t.Fatalf("zipBook.ReadPage(0) = (%q, %q), want (%q, %q)", string(data), mime, "zip-jfif-1", "image/jpeg")
+	}
+}

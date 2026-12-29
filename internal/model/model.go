@@ -169,7 +169,7 @@ func ClassifyFile(name string, isDir bool) EntryKind {
 	}
 	ext := strings.ToLower(path.Ext(name))
 	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".heif", ".jxl", ".tif", ".tiff", ".svg":
+	case ".jpg", ".jpeg", ".jfif", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".heif", ".jxl", ".tif", ".tiff", ".svg":
 		return KindImage
 	case ".zip", ".cbz", ".rar", ".cbr", ".7z", ".cb7":
 		return KindArchive
@@ -182,7 +182,7 @@ func ClassifyFile(name string, isDir bool) EntryKind {
 
 func MimeByFilename(name string) string {
 	switch strings.ToLower(path.Ext(name)) {
-	case ".jpg", ".jpeg":
+	case ".jpg", ".jpeg", ".jfif":
 		return "image/jpeg"
 	case ".png":
 		return "image/png"
