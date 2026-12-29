@@ -51,7 +51,7 @@ func main() {
 		winMu.Unlock()
 
 		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:          "mygo-comic",
+			Title:          "MyGo Comic",
 			Width:          1340,
 			Height:         860,
 			MinWidth:       740,
@@ -137,7 +137,7 @@ func main() {
 
 		mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
 			{
-				Label: "mygo-comic",
+				Label: "MyGo Comic",
 				Submenu: []*mygo.MenuItem{
 					{
 						Label:       "设置…",

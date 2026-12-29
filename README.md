@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="resources/icon.png" width="128" height="128" alt="mygo-comic icon" />
+  <img src="resources/icon.png" width="128" height="128" alt="MyGo Comic icon" />
 </p>
 
-<h1 align="center">mygo-comic</h1>
+<h1 align="center">MyGo Comic</h1>
 
 <p align="center">
   轻量、原生的 macOS 漫画与动图阅读器，基于 <a href="https://github.com/egoist/mygo">MyGo</a> 构建，支持本地文件夹、WebDAV（Alist 等）以及压缩包 / PDF / WebP &amp; GIF 动图。
@@ -13,7 +13,7 @@
 ## 核心特性
 
 - **本地与远程双来源**
-  - **本地漫画浏览**：直接浏览本机文件夹、支持访达右键文件夹 →「打开方式 → mygo-comic」打开，支持 `⌘O` 在新标签页打开本地文件夹、`⇧⌘O` 打开本地漫画/图片。
+  - **本地漫画浏览**：直接浏览本机文件夹、支持访达右键文件夹 →「打开方式 → MyGo Comic」打开，支持 `⌘O` 在新标签页打开本地文件夹、`⇧⌘O` 打开本地漫画/图片。
   - **WebDAV 支持**：原生兼容 Alist / OpenList 及标准 WebDAV 服务器（Basic / Digest 认证），支持 HTTP Range 按需分片读取远程 `.zip`/`.cbz`，无需整包下载。
 - **丰富的格式与动图支持**
   - 文件夹图片集、`.zip` / `.cbz`、`.rar` / `.cbr`、`.7z` / `.cb7`、`.pdf`。
@@ -64,14 +64,14 @@ CGO_ENABLED=0 go build -o mygo-comic .
 ### 打包安装到 `/Applications`（macOS）
 
 ```bash
-APP="dist/darwin-arm64/mygo-comic.app"
+APP="dist/darwin-arm64/MyGo Comic.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp resources/Info.plist "$APP/Contents/Info.plist"
 CGO_ENABLED=0 go build -o "$APP/Contents/MacOS/mygo-comic" .
 codesign --force --deep --sign - "$APP"
-rm -rf /Applications/mygo-comic.app
-ditto "$APP" /Applications/mygo-comic.app
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/mygo-comic.app
+rm -rf "/Applications/MyGo Comic.app"
+ditto "$APP" "/Applications/MyGo Comic.app"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/MyGo Comic.app"
 ```
 
 ## 项目结构
