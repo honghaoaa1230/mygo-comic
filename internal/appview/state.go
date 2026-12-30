@@ -550,6 +550,7 @@ func (t *TabState) ReSortEntries() {
 
 func (t *TabState) OpenBook(bookPath string) {
 	t.SaveProgressNow()
+	t.Win.ClearNonTextFocus()
 
 	sid := t.ServerID.Peek()
 	if sid == "" {
@@ -618,6 +619,7 @@ func (t *TabState) OpenBook(bookPath string) {
 			if bookCopy.ParentPath != "" && bookCopy.ParentPath != t.DirPath.Peek() {
 				t.LoadDir(bookCopy.ParentPath, false)
 			}
+			t.Win.ClearNonTextFocus()
 			t.GoToPage(bookCopy.ResumePage)
 		})
 	}()
@@ -1001,6 +1003,19 @@ func (ws *WindowState) SetUIContext(c *ui.Context) {
 	ws.ctxMu.Lock()
 	ws.uiCtx = c
 	ws.ctxMu.Unlock()
+}
+
+// ClearNonTextFocus releases keyboard focus from non-text controls (e.g. progress
+// slider, sidebar buttons) so reader shortcuts work without disturbing active text
+// inputs or the settings modal.
+func (ws *WindowState) ClearNonTextFocus() {
+	ws.ctxMu.Lock()
+	c := ws.uiCtx
+	ws.ctxMu.Unlock()
+	if c == nil || c.FocusTakesText() || ws.SettingsOpen.Peek() {
+		return
+	}
+	c.Blur()
 }
 
 func (ws *WindowState) Post(fn func()) {

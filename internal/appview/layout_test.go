@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/png"
 	"os"
 	"path/filepath"
 	"testing"
@@ -523,6 +524,124 @@ func TestDoublePageSpreadLayout(t *testing.T) {
 	if _, ok := tt.Find("1-2/4"); !ok {
 		t.Fatalf("expected double-page bottom counter '1-2/4', texts=%v", tt.Texts())
 	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("unexpected untracked signal reads: %v", u)
+	}
+	if st := tt.StaticEffects(); len(st) > 0 {
+		t.Errorf("unexpected static effects: %v", st)
+	}
+}
+
+func writeTestPNG(t *testing.T, path string, col color.RGBA) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	img := image.NewRGBA(image.Rect(0, 0, 8, 8))
+	for y := 0; y < 8; y++ {
+		for x := 0; x < 8; x++ {
+			img.SetRGBA(x, y, col)
+		}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(f, img); err != nil {
+		f.Close()
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func waitForBookTitle(t *testing.T, tt *ui.Tester, tab *TabState, want string) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		tt.Frame()
+		if b := tab.Book.Peek(); b != nil && b.Title == want && !tab.BookLoading.Peek() {
+			return
+		}
+		time.Sleep(15 * time.Millisecond)
+	}
+	got := "<nil>"
+	if b := tab.Book.Peek(); b != nil {
+		got = b.Title
+	}
+	t.Fatalf("timed out waiting for book %q, current=%q (loading=%v, err=%q)", want, got, tab.BookLoading.Peek(), tab.BookError.Peek())
+}
+
+func TestArrowKeysSwitchChapterAfterSliderAndReading(t *testing.T) {
+	ws := newTestWindowState(t)
+	tt := ui.NewTester(ws.View, 1200, 800)
+	tt.Frame()
+
+	root := t.TempDir()
+	ch1 := filepath.Join(root, "Chapter 01")
+	ch2 := filepath.Join(root, "Chapter 02")
+	for i := 1; i <= 5; i++ {
+		writeTestPNG(t, filepath.Join(ch1, fmt.Sprintf("%02d.png", i)), color.RGBA{R: 200, A: 255})
+		writeTestPNG(t, filepath.Join(ch2, fmt.Sprintf("%02d.png", i)), color.RGBA{B: 200, A: 255})
+	}
+
+	ws.OpenLocalPath(root)
+	tab := ws.PeekActiveTab()
+
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		tt.Frame()
+		if _, ok := tt.Find("Chapter 01"); ok {
+			break
+		}
+		time.Sleep(15 * time.Millisecond)
+	}
+
+	// Click Chapter 01 in sidebar to open it.
+	if err := tt.Click("Chapter 01"); err != nil {
+		t.Fatalf("click Chapter 01: %v", err)
+	}
+	waitForBookTitle(t, tt, tab, "Chapter 01")
+
+	// Space immediately after clicking sidebar entry advances page instead of re-clicking the sidebar button.
+	tt.Key(0, ui.KeySpace)
+	tt.Frame()
+	if got := tab.CurrentPage.Peek(); got != 1 {
+		t.Fatalf("expected Space after opening comic to advance to page 1, got %d", got)
+	}
+
+	// Click bottom progress bar to seek to a middle page, then press Down arrow:
+	// must switch to Chapter 02 instead of stepping pages inside Chapter 01.
+	sliderRect, ok := tt.Find("阅读进度")
+	if !ok {
+		t.Fatalf("expected bottom progress slider '阅读进度'")
+	}
+	tt.ClickAt(ui.Point{X: sliderRect.X + sliderRect.W*0.5, Y: sliderRect.Y + sliderRect.H/2})
+	tt.Frame()
+	if cur := tab.CurrentPage.Peek(); cur < 1 || cur > 3 {
+		t.Fatalf("expected slider click to seek near middle page, got %d", cur)
+	}
+
+	tt.Key(0, ui.KeyDown)
+	waitForBookTitle(t, tt, tab, "Chapter 02")
+
+	// Even when the progress slider explicitly holds keyboard focus (e.g. via Tab),
+	// Up/Down must switch folders rather than stepping pages.
+	if err := tt.Focus("阅读进度"); err != nil {
+		t.Fatalf("focus slider: %v", err)
+	}
+	tt.Frame()
+	tt.Key(0, ui.KeyUp)
+	waitForBookTitle(t, tt, tab, "Chapter 01")
+
+	if err := tt.Focus("阅读进度"); err != nil {
+		t.Fatalf("focus slider 2: %v", err)
+	}
+	tt.Frame()
+	tt.Key(0, ui.KeyDown)
+	waitForBookTitle(t, tt, tab, "Chapter 02")
+
 	if u := tt.Untracked(); len(u) > 0 {
 		t.Errorf("unexpected untracked signal reads: %v", u)
 	}

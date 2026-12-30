@@ -616,6 +616,13 @@ func (ws *WindowState) renderBottomBar() {
 						OnChange(ws.OnSliderChanged).
 						Style(s.Grow(1), s.Height(20), s.Padding(0, 6), s.Cursor(s.CursorPointer))
 
+					sl.OnKey(func(ev ui.KeyEvent) bool {
+						if ev.Mods != 0 || ws.SettingsOpen.Peek() {
+							return false
+						}
+						return ws.handleReaderNavKey(ev.Key)
+					})
+
 					sl.OnPointer(func(ev ui.PointerEvent) {
 						switch ev.Kind {
 						case ui.PointerPress:
@@ -624,6 +631,7 @@ func (ws *WindowState) renderBottomBar() {
 							}
 						case ui.PointerRelease, ui.PointerCancel:
 							dragging.Set(false)
+							ws.ClearNonTextFocus()
 						}
 					})
 

@@ -54,6 +54,44 @@ func (ws *WindowState) View() {
 	})
 }
 
+func (ws *WindowState) handleReaderNavKey(key ui.Key) bool {
+	t := ws.PeekActiveTab()
+	if t == nil {
+		return false
+	}
+	switch key {
+	case ui.KeyUp:
+		t.PrevChapter()
+	case ui.KeyDown:
+		t.NextChapter()
+	case ui.KeyRight:
+		if ws.App.Prefs.Peek().MangaRTL {
+			t.PrevPage()
+		} else {
+			t.NextPage()
+		}
+	case ui.KeyLeft:
+		if ws.App.Prefs.Peek().MangaRTL {
+			t.NextPage()
+		} else {
+			t.PrevPage()
+		}
+	case ui.KeySpace, ui.KeyPageDown:
+		t.NextPage()
+	case ui.KeyPageUp, ui.KeyBackspace:
+		t.PrevPage()
+	case ui.KeyHome:
+		t.GoToPage(0)
+	case ui.KeyEnd:
+		if total := t.TotalPages.Peek(); total > 0 {
+			t.GoToPage(total - 1)
+		}
+	default:
+		return false
+	}
+	return true
+}
+
 func (ws *WindowState) registerShortcuts(c *ui.Context) {
 	guardText := func(fn func()) func() {
 		return func() {
@@ -69,69 +107,18 @@ func (ws *WindowState) registerShortcuts(c *ui.Context) {
 		ws.ToggleSidebar()
 	}))
 
-	// Chapter switching: Up / Down (never flipped by RTL)
-	ui.Shortcut(0, ui.KeyUp, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.PrevChapter()
-		}
-	}))
-	ui.Shortcut(0, ui.KeyDown, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.NextChapter()
-		}
-	}))
-
-	// Page navigation: Left / Right / Space / PageUp / PageDown / Backspace / Home / End
-	ui.Shortcut(0, ui.KeyRight, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			if ws.App.Prefs.Peek().MangaRTL {
-				t.PrevPage()
-			} else {
-				t.NextPage()
-			}
-		}
-	}))
-	ui.Shortcut(0, ui.KeyLeft, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			if ws.App.Prefs.Peek().MangaRTL {
-				t.NextPage()
-			} else {
-				t.PrevPage()
-			}
-		}
-	}))
-	ui.Shortcut(0, ui.KeySpace, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.NextPage()
-		}
-	}))
-	ui.Shortcut(0, ui.KeyPageDown, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.NextPage()
-		}
-	}))
-	ui.Shortcut(0, ui.KeyPageUp, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.PrevPage()
-		}
-	}))
-	ui.Shortcut(0, ui.KeyBackspace, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.PrevPage()
-		}
-	}))
-	ui.Shortcut(0, ui.KeyHome, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			t.GoToPage(0)
-		}
-	}))
-	ui.Shortcut(0, ui.KeyEnd, guardText(func() {
-		if t := ws.PeekActiveTab(); t != nil {
-			if total := t.TotalPages.Peek(); total > 0 {
-				t.GoToPage(total - 1)
-			}
-		}
-	}))
+	// Chapter switching (Up / Down, never flipped by RTL) & page navigation
+	for _, k := range []ui.Key{
+		ui.KeyUp, ui.KeyDown,
+		ui.KeyRight, ui.KeyLeft,
+		ui.KeySpace, ui.KeyPageDown, ui.KeyPageUp, ui.KeyBackspace,
+		ui.KeyHome, ui.KeyEnd,
+	} {
+		key := k
+		ui.Shortcut(0, key, guardText(func() {
+			ws.handleReaderNavKey(key)
+		}))
+	}
 
 	// Local folder / comic open shortcuts
 	ui.Shortcut(ui.Cmd, ui.KeyO, func() {

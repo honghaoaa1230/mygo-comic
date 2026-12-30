@@ -104,6 +104,7 @@ func (ws *WindowState) renderCanvas() {
 		if tab == nil || tab.Book.Peek() == nil {
 			return false
 		}
+		ws.ClearNonTextFocus()
 
 		// Cmd / Ctrl + Scroll zooms smoothly in all view modes.
 		if ev.Mods&(ui.Cmd|ui.Ctrl) != 0 {
